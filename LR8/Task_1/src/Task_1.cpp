@@ -1,72 +1,68 @@
 #include "Task_1F.h"
-#include <iostream>
 using namespace std;
 
 int main() {
-    // Для русского текста в Windows
-#ifdef _WIN32
-    system("chcp 65001 > nul");
-#endif
-
-    ProductArray products;
+    FactoryProduct* catalog = nullptr; // тут лежит наш массив
+    int size = 0; // текущее количество элементов
     int choice;
+    const char* filename = "factory.dat"; // имя файла для сохранения
 
-    do {
-        cout << "\n=== МЕНЮ ===";
-        cout << "\n1. Создать новый массив";
-        cout << "\n2. Показать все записи";
-        cout << "\n3. Добавить запись";
-        cout << "\n4. Найти по цеху";
-        cout << "\n5. Удалить запись";
-        cout << "\n6. Изменить запись";
-        cout << "\n7. Отсортировать (шейкер)";
-        cout << "\n8. Сохранить в файл";
-        cout << "\n9. Загрузить из файла";
-        cout << "\n10. Изменить запись в файле";
-        cout << "\n0. Выход";
-        cout << "\nВыберите: ";
+    while (true)
+    {
+        // главное меню программы
+        cout << "\n1. Create\t2. Show\t\t3. Add\t\t4. Workshop Qty\n5. Delete\t6. FileMod\t7. Sort\t\t8. Save\t\t0. Exit" << endl;
+        cout << "Choice: ";
 
-        cin >> choice;
+        // проверка чтобы не ввели буквы вместо цифр
+        if (!(cin >> choice)) {
+            cin.clear();
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+            continue;
+        }
 
-        switch(choice) {
+        switch (choice) {
         case 1:
-            products.clear();
-            inputProducts(products);
+            catalog = createArray(size);
             break;
         case 2:
-            printAll(products);
+            displayArray(catalog, size);
             break;
         case 3:
-            addMore(products);
+            addElement(catalog, size);
             break;
         case 4:
-            findWorkshop(products);
+            searchByWorkshop(catalog, size);
             break;
         case 5:
-            removeProduct(products);
+            deleteElement(catalog, size);
             break;
         case 6:
-            editProduct(products);
+            modifyInFile(filename);
             break;
         case 7:
-            shakerSort(products);
+            shakerSort(catalog, size);
+            displayArray(catalog, size);
             break;
-        case 8:
-            saveToFile(products);
+        case 8: {
+            // сохраняем массив в бинарный файл
+            ofstream ofs(filename, ios::binary | ios::trunc);
+            if (ofs.is_open()) {
+                ofs.write((char*)catalog, size * sizeof(FactoryProduct));
+                cout << "Data saved to " << filename << endl;
+            }
             break;
-        case 9:
-            loadFromFile(products);
-            break;
-        case 10:
-            editInFile();
-            break;
-        case 0:
-            cout << "Выход\n";
-            break;
-        default:
-            cout << "Неверный выбор\n";
         }
-    } while(choice != 0);
+        case 0:
+            // выход из программы
+            cout << "Exiting..." << endl;
+            if (catalog) delete[] catalog; // чистим память перед самым выходом
+            return 0; // вот теперь программа закроется
+        default:
+            // если ввели число которого нет в меню
+            cout << "No such choice" << endl;
+            break;
+        }
+    }
 
     return 0;
 }
